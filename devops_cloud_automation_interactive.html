@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevOps & Cloud Automation — Interactive Course</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2430;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --accent4: #ffa657;
+    --accent5: #ff7b72;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --muted2: #6e7681;
+    --tag-bg: #1f2937;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP NAV ── */
+  .topnav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 20px; height: 52px;
+  }
+  .topnav-logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .topnav-logo .dot { color: var(--accent); }
+  .topnav-badge {
+    background: linear-gradient(135deg, #58a6ff22, #3fb95022);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 10px; font-weight: 600; letter-spacing: .5px;
+    padding: 2px 8px; border-radius: 99px; text-transform: uppercase;
+  }
+  .topnav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .progress-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .progress-bar-wrap { width: 120px; height: 4px; background: var(--border); border-radius: 4px; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg,var(--accent),var(--accent2)); border-radius: 4px; transition: width .4s; }
+
+  /* ── LAYOUT ── */
+  .layout { display: flex; margin-top: 52px; min-height: calc(100vh - 52px); }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 280px; min-width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: fixed; top: 52px; bottom: 0;
+    overflow-y: auto; padding: 16px 0;
+    scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .sidebar-section { margin-bottom: 4px; }
+  .sidebar-section-title {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted2);
+    padding: 12px 20px 6px;
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 20px; cursor: pointer;
+    font-size: 13px; color: var(--muted);
+    border-left: 3px solid transparent;
+    transition: all .15s; text-decoration: none;
+  }
+  .sidebar-item:hover { color: var(--text); background: rgba(88,166,255,.06); }
+  .sidebar-item.active {
+    color: var(--accent); background: rgba(88,166,255,.1);
+    border-left-color: var(--accent);
+  }
+  .sidebar-item .num {
+    font-size: 10px; font-weight: 600; color: var(--muted2);
+    min-width: 20px; font-family: 'JetBrains Mono', monospace;
+  }
+  .sidebar-item.active .num { color: var(--accent); }
+  .sidebar-item .check { margin-left: auto; color: var(--accent2); font-size: 12px; }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    margin-left: 280px; flex: 1; padding: 0;
+    max-width: calc(100vw - 280px);
+  }
+
+  .page { display: none; animation: fadeIn .25s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 56px 48px 48px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(88,166,255,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: -60px; left: 200px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(63,185,80,.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    color: var(--accent); letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block; width: 24px; height: 1px;
+    background: var(--accent);
+  }
+  .hero h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700; line-height: 1.15;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub { font-size: 16px; color: var(--muted); line-height: 1.6; max-width: 560px; }
+  .hero-meta {
+    display: flex; gap: 24px; margin-top: 28px; flex-wrap: wrap;
+  }
+  .hero-stat { display: flex; flex-direction: column; gap: 2px; }
+  .hero-stat .val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px; font-weight: 700; color: var(--text);
+  }
+  .hero-stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .hero-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+  .tag {
+    background: var(--tag-bg); border: 1px solid var(--border);
+    color: var(--muted); font-size: 11px; font-weight: 500;
+    padding: 4px 10px; border-radius: 6px;
+  }
+
+  /* ── CONTENT AREA ── */
+  .content-area { padding: 40px 48px; max-width: 900px; }
+  .content-area.wide { max-width: 100%; padding: 40px 48px; }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    display: flex; align-items: flex-start; gap: 16px;
+    margin-bottom: 28px;
+  }
+  .section-icon {
+    width: 44px; height: 44px; min-width: 44px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .section-header-text h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px; font-weight: 700; margin-bottom: 4px;
+  }
+  .section-header-text p { font-size: 13px; color: var(--muted); }
+
+  /* ── PROSE ── */
+  .prose { color: var(--text); line-height: 1.75; font-size: 15px; }
+  .prose p { margin-bottom: 16px; }
+  .prose h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px; font-weight: 700;
+    color: var(--text); margin: 32px 0 12px;
+    padding-top: 8px;
+  }
+  .prose h4 { font-size: 14px; font-weight: 600; color: var(--accent); margin: 20px 0 8px; }
+  .prose ul, .prose ol { padding-left: 20px; margin-bottom: 16px; }
+  .prose li { margin-bottom: 8px; }
+  .prose a { color: var(--accent); text-decoration: none; }
+  .prose a:hover { text-decoration: underline; }
+
+  /* ── CALLOUT BOXES ── */
+  .callout {
+    border-radius: 10px; padding: 16px 20px;
+    margin: 20px 0; display: flex; gap: 14px;
+    border: 1px solid;
+  }
+  .callout-icon { font-size: 18px; min-width: 24px; line-height: 1.5; }
+  .callout-body { font-size: 14px; line-height: 1.6; }
+  .callout-body strong { display: block; margin-bottom: 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; }
+  .callout.info { background: rgba(88,166,255,.07); border-color: rgba(88,166,255,.25); }
+  .callout.info .callout-icon { color: var(--accent); }
+  .callout.info .callout-body strong { color: var(--accent); }
+  .callout.success { background: rgba(63,185,80,.07); border-color: rgba(63,185,80,.25); }
+  .callout.success .callout-icon { color: var(--accent2); }
+  .callout.success .callout-body strong { color: var(--accent2); }
+  .callout.warning { background: rgba(255,166,87,.07); border-color: rgba(255,166,87,.25); }
+  .callout.warning .callout-icon { color: var(--accent4); }
+  .callout.warning .callout-body strong { color: var(--accent4); }
+  .callout.danger { background: rgba(255,123,114,.07); border-color: rgba(255,123,114,.25); }
+  .callout.danger .callout-icon { color: var(--accent5); }
+  .callout.danger .callout-body strong { color: var(--accent5); }
+
+  /* ── CODE BLOCKS ── */
+  .code-block {
+    background: #0d1117; border: 1px solid var(--border);
+    border-radius: 10px; margin: 16px 0; overflow: hidden;
+  }
+  .code-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    background: var(--surface2); border-bottom: 1px solid var(--border);
+  }
+  .code-dots { display: flex; gap: 6px; }
+  .code-dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .code-dots span:nth-child(1) { background: #ff5f56; }
+  .code-dots span:nth-child(2) { background: #ffbd2e; }
+  .code-dots span:nth-child(3) { background: #27c93f; }
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted);
+  }
+  .code-copy {
+    margin-left: auto; cursor: pointer;
+    background: none; border: 1px solid var(--border);
+    color: var(--muted); font-size: 11px;
+    padding: 3px 10px; border-radius: 5px;
+    font-family: 'Inter', sans-serif;
+    transition: all .15s;
+  }
+  .code-copy:hover { background: var(--border); color: var(--text); }
+  .code-body {
+    padding: 20px; overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; line-height: 1.7;
+    color: #c9d1d9;
+  }
+  .code-body .kw { color: #ff7b72; }
+  .code-body .fn { color: #d2a8ff; }
+  .code-body .st { color: #a5d6ff; }
+  .code-body .cm { color: #8b949e; font-style: italic; }
+  .code-body .var { color: #ffa657; }
+  .code-body .num { color: #79c0ff; }
+
+  /* ── CONCEPT CARDS ── */
+  .cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px; margin: 24px 0;
+  }
+  .card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+    transition: border-color .2s, transform .2s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-icon { font-size: 24px; margin-bottom: 12px; }
+  .card-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px; font-weight: 700; margin-bottom: 8px;
+    color: var(--text);
+  }
+  .card-body { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ── ACCORDION ── */
+  .accordion { margin: 16px 0; }
+  .accordion-item {
+    border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px;
+    overflow: hidden; transition: border-color .2s;
+  }
+  .accordion-item:hover { border-color: rgba(88,166,255,.4); }
+  .accordion-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; cursor: pointer;
+    background: var(--surface2); user-select: none;
+    font-weight: 600; font-size: 14px;
+  }
+  .accordion-toggle .arrow { transition: transform .25s; font-size: 12px; color: var(--muted); }
+  .accordion-toggle.open .arrow { transform: rotate(180deg); }
+  .accordion-body {
+    display: none; padding: 16px 18px;
+    font-size: 14px; color: var(--muted); line-height: 1.7;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .accordion-body.open { display: block; }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 13px; }
+  .compare-table th {
+    background: var(--surface2); color: var(--text);
+    padding: 12px 16px; text-align: left;
+    border-bottom: 2px solid var(--accent);
+    font-size: 12px; text-transform: uppercase; letter-spacing: .5px;
+  }
+  .compare-table td {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    color: var(--muted); vertical-align: top; line-height: 1.5;
+  }
+  .compare-table tr:hover td { background: rgba(88,166,255,.04); }
+  .compare-table .col-a { color: var(--accent); font-weight: 600; }
+  .compare-table .col-b { color: var(--accent2); font-weight: 600; }
+
+  /* ── STEP LIST ── */
+  .step-list { margin: 20px 0; }
+  .step {
+    display: flex; gap: 16px; margin-bottom: 24px;
+    align-items: flex-start;
+  }
+  .step-num {
+    min-width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), rgba(88,166,255,.6));
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700;
+    color: #0d1117;
+  }
+  .step-content { flex: 1; }
+  .step-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .step-body { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  /* ── FRAMEWORK DIAGRAM ── */
+  .framework {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 28px; margin: 24px 0;
+  }
+  .framework-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px;
+  }
+  .framework-pills {
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .framework-pill {
+    flex: 1; min-width: 100px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px; text-align: center;
+    transition: all .2s; cursor: default;
+  }
+  .framework-pill:hover { border-color: var(--accent); }
+  .framework-pill .letter {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .framework-pill .word { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .framework-pill .desc { font-size: 11px; color: var(--muted2); margin-top: 6px; line-height: 1.4; }
+
+  /* ── PAGE NAV BUTTONS ── */
+  .page-nav {
+    display: flex; gap: 12px; padding: 32px 48px; border-top: 1px solid var(--border);
+    margin-top: 16px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 20px; border-radius: 8px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all .15s; border: none; text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent); color: #0d1117;
+  }
+  .btn-primary:hover { background: #79c0ff; }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { background: var(--surface2); border-color: var(--accent); }
+  .btn-secondary {
+    background: var(--surface2); color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent2); }
+
+  /* ── QUIZ ── */
+  .quiz-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; margin: 20px 0;
+  }
+  .quiz-question { font-weight: 600; font-size: 15px; margin-bottom: 16px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-option {
+    padding: 12px 16px; border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer; font-size: 14px; color: var(--muted);
+    transition: all .15s;
+  }
+  .quiz-option:hover { border-color: var(--accent); color: var(--text); background: rgba(88,166,255,.06); }
+  .quiz-option.correct { border-color: var(--accent2); background: rgba(63,185,80,.1); color: var(--accent2); }
+  .quiz-option.wrong { border-color: var(--accent5); background: rgba(255,123,114,.1); color: var(--accent5); }
+  .quiz-feedback { margin-top: 14px; font-size: 13px; padding: 10px 14px; border-radius: 8px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(63,185,80,.1); color: var(--accent2); border: 1px solid rgba(63,185,80,.3); }
+  .quiz-feedback.bad { background: rgba(255,123,114,.1); color: var(--accent5); border: 1px solid rgba(255,123,114,.3); }
+
+  /* ── LIFECYCLE DIAGRAM ── */
+  .lifecycle {
+    display: flex; align-items: center; gap: 0;
+    overflow-x: auto; padding: 20px 0; margin: 24px 0;
+  }
+  .lifecycle-stage {
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 80px;
+  }
+  .lifecycle-icon {
+    width: 52px; height: 52px;
+    background: var(--surface2); border: 2px solid var(--border);
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 20px;
+    transition: all .2s;
+  }
+  .lifecycle-stage:hover .lifecycle-icon {
+    border-color: var(--accent);
+    background: rgba(88,166,255,.1);
+  }
+  .lifecycle-label { font-size: 11px; color: var(--muted); margin-top: 8px; font-weight: 600; }
+  .lifecycle-arrow {
+    color: var(--muted2); font-size: 18px;
+    margin: -24px 0 0; padding: 0 2px;
+  }
+
+  /* ── TOOL CARDS ── */
+  .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 20px 0; }
+  .tool-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+    display: flex; flex-direction: column; gap: 8px;
+    transition: all .2s;
+  }
+  .tool-card:hover { border-color: rgba(88,166,255,.4); transform: translateY(-2px); }
+  .tool-card-top { display: flex; align-items: center; gap: 10px; }
+  .tool-badge { font-size: 13px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .tool-role { font-size: 11px; color: var(--muted); }
+  .tool-desc { font-size: 12px; color: var(--muted2); line-height: 1.5; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 32px 0; }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:768px){
+    .sidebar { display: none; }
+    .main { margin-left: 0; max-width: 100vw; }
+    .content-area { padding: 24px 20px; }
+    .hero { padding: 36px 20px; }
+    .page-nav { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <a class="topnav-logo" href="#" onclick="goPage('home');return false;">
+    <span style="color:var(--accent)">▶</span> DevOps<span class="dot">&</span>Cloud
+  </a>
+  <span class="topnav-badge">1,287 pages</span>
+  <div class="topnav-right">
+    <span class="progress-label" id="progress-text">0 / 10 modules</span>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Course</div>
+    <a class="sidebar-item active" data-page="home" onclick="goPage('home');return false;" href="#">
+      <span class="num">00</span> Overview
+    </a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Foundations</div>
+    <a class="sidebar-item" data-page="p1" onclick="goPage('p1');return false;" href="#">
+      <span class="num">01</span> DevOps Principles & Culture
+    </a>
+    <a class="sidebar-item" data-page="p2" onclick="goPage('p2');return false;" href="#">
+      <span class="num">02</span> DevOps Toolchain Overview
+    </a>
+    <a class="sidebar-item" data-page="p3" onclick="goPage('p3');return false;" href="#">
+      <span class="num">03</span> Git Fundamentals & Branching
+    </a>
+    <a class="sidebar-item" data-page="p4" onclick="goPage('p4');return false;" href="#">
+      <span class="num">04</span> Collaborative Workflows & PRs
+    </a>
+    <a class="sidebar-item" data-page="p5" onclick="goPage('p5');return false;" href="#">
+      <span class="num">05</span> GitOps
+    </a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Automation & Containers</div>
+    <a class="sidebar-item" data-page="p6" onclick="goPage('p6');return false;" href="#">
+      <span class="num">06</span> Shell Scripting for DevOps
+    </a>
+    <a class="sidebar-item" data-page="p7" onclick="goPage('p7');return false;" href="#">
+      <span class="num">07</span> Containerization & Docker
+    </a>
+    <a class="sidebar-item" data-page="p8" onclick="goPage('p8');return false;" href="#">
+      <span class="num">08</span> CI/CD Pipelines
+    </a>
+    <a class="sidebar-item" data-page="p9" onclick="goPage('p9');return false;" href="#">
+      <span class="num">09</span> Infrastructure as Code (Terraform)
+    </a>
+    <a class="sidebar-item" data-page="p10" onclick="goPage('p10');return false;" href="#">
+      <span class="num">10</span> Configuration Management (Ansible)
+    </a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Orchestration & Observability</div>
+    <a class="sidebar-item" data-page="p11" onclick="goPage('p11');return false;" href="#">
+      <span class="num">11</span> Kubernetes & Container Orchestration
+    </a>
+    <a class="sidebar-item" data-page="p12" onclick="goPage('p12');return false;" href="#">
+      <span class="num">12</span> Monitoring with Prometheus & Grafana
+    </a>
+    <a class="sidebar-item" data-page="p13" onclick="goPage('p13');return false;" href="#">
+      <span class="num">13</span> Site Reliability Engineering (SRE)
+    </a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="layout">
+<main class="main">
+
+<!-- ══════════════════════════════════════════════ HOME ══════════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-eyebrow">DevOps Mastery Course · Boddepalli Ushakiran</div>
+    <h1>DevOps & <span>Cloud Automation</span><br>Interactive Course</h1>
+    <p class="hero-sub">A comprehensive, hands-on journey from DevOps principles to production-grade Kubernetes, Terraform, CI/CD pipelines, and SRE practices.</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><span class="val">1,287</span><span class="lbl">Pages</span></div>
+      <div class="hero-stat"><span class="val">13</span><span class="lbl">Modules</span></div>
+      <div class="hero-stat"><span class="val">50+</span><span class="lbl">Labs & Exercises</span></div>
+      <div class="hero-stat"><span class="val">10+</span><span class="lbl">Tools Covered</span></div>
+    </div>
+    <div class="hero-tags">
+      <span class="tag">Git</span><span class="tag">Docker</span><span class="tag">Kubernetes</span>
+      <span class="tag">Terraform</span><span class="tag">Ansible</span><span class="tag">GitHub Actions</span>
+      <span class="tag">Prometheus</span><span class="tag">Grafana</span><span class="tag">Helm</span>
+      <span class="tag">AWS</span><span class="tag">SRE</span><span class="tag">GitOps</span>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div class="section-header">
+      <div class="section-icon">🗺️</div>
+      <div class="section-header-text">
+        <h2>What You Will Learn</h2>
+        <p>From zero to production-ready DevOps engineer across 13 structured modules</p>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card" onclick="goPage('p1')" style="cursor:pointer">
+        <div class="card-icon">🤝</div>
+        <div class="card-title">DevOps Culture & Principles</div>
+        <div class="card-body">CALMS framework, The Three Ways, collaboration over silos, and what makes DevOps transformative.</div>
+      </div>
+      <div class="card" onclick="goPage('p2')" style="cursor:pointer">
+        <div class="card-icon">🔧</div>
+        <div class="card-title">DevOps Toolchain</div>
+        <div class="card-body">End-to-end lifecycle from Plan → Code → Build → Test → Release → Deploy → Operate → Monitor.</div>
+      </div>
+      <div class="card" onclick="goPage('p3')" style="cursor:pointer">
+        <div class="card-icon">🌿</div>
+        <div class="card-title">Git & Branching Strategies</div>
+        <div class="card-body">Gitflow, GitHub Flow, merging, rebasing, and managing collaborative codebases like a pro.</div>
+      </div>
+      <div class="card" onclick="goPage('p7')" style="cursor:pointer">
+        <div class="card-icon">🐳</div>
+        <div class="card-title">Docker & Containers</div>
+        <div class="card-body">Containerization, Dockerfiles, Docker Compose for multi-service applications, and registry management.</div>
+      </div>
+      <div class="card" onclick="goPage('p8')" style="cursor:pointer">
+        <div class="card-icon">⚙️</div>
+        <div class="card-title">CI/CD Pipelines</div>
+        <div class="card-body">GitHub Actions, Jenkins, Pipeline-as-Code, automated testing, and deployment strategies.</div>
+      </div>
+      <div class="card" onclick="goPage('p9')" style="cursor:pointer">
+        <div class="card-icon">🏗️</div>
+        <div class="card-title">Infrastructure as Code</div>
+        <div class="card-body">Terraform modules, state management, cloud provisioning on AWS and Azure declaratively.</div>
+      </div>
+      <div class="card" onclick="goPage('p11')" style="cursor:pointer">
+        <div class="card-icon">☸️</div>
+        <div class="card-title">Kubernetes</div>
+        <div class="card-body">Container orchestration, Deployments, Services, Ingress, Helm charts, and auto-scaling at scale.</div>
+      </div>
+      <div class="card" onclick="goPage('p12')" style="cursor:pointer">
+        <div class="card-icon">📊</div>
+        <div class="card-title">Monitoring & Observability</div>
+        <div class="card-body">Prometheus metrics, PromQL, Grafana dashboards, alerting, and distributed tracing.</div>
+      </div>
+      <div class="card" onclick="goPage('p13')" style="cursor:pointer">
+        <div class="card-icon">🔬</div>
+        <div class="card-title">Site Reliability Engineering</div>
+        <div class="card-body">SLOs, SLAs, error budgets, eliminating toil, and building reliable systems at scale.</div>
+      </div>
+    </div>
+
+    <div class="callout info" style="margin-top:32px">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>How to use this guide</strong>
+        Navigate using the sidebar or the Next/Previous buttons at the bottom of each module. Each module contains the full lesson content, interactive code examples, concept explanations, and knowledge checks.
+      </div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-primary" onclick="goPage('p1')">Start Module 1 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PAGE 1 ══════════════════════════════════════════════ -->
+<div id="page-p1" class="page">
+  <div class="hero" style="padding:40px 48px 36px">
+    <div class="hero-eyebrow">Module 01 · Foundations</div>
+    <h1>DevOps Principles <span>&amp; Culture</span></h1>
+    <p class="hero-sub">Understanding what DevOps truly is — moving beyond the buzzword to its underlying principles, the culture it fosters, and the tangible benefits it brings.</p>
+  </div>
+
+  <div class="content-area">
+    <div class="prose">
+      <h3>What is DevOps?</h3>
+      <p>The term "DevOps" emerged as a response to the persistent friction arising from the traditional separation between <strong>Development (Dev)</strong> and <strong>Operations (Ops)</strong> teams. Historically, these groups operated in silos: Dev teams focused on creating features, Ops teams ensured stability. This adversarial relationship led to slow releases, buggy software, and blame games.</p>
+      <p>DevOps seeks to transform this "us vs. them" dynamic into a <strong>"we" mentality</strong>, where both teams are aligned towards the common goal of delivering value quickly and reliably.</p>
+
+      <div class="callout info">
+        <div class="callout-icon">📌</div>
+        <div class="callout-body">
+          <strong>Origin</strong>
+          The term "DevOps" is attributed to Patrick Debois, who organised the first DevOpsDays conference in Ghent, Belgium in 2009. John Allspaw and Paul Hammond's talk "10+ Deploys Per Day" at Flickr was a pivotal moment showing high-velocity development and stable operations are not mutually exclusive.
+        </div>
+      </div>
+
+      <h3>The Three Cultural Pillars</h3>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">🤝</div>
+        <div class="card-title">Collaboration</div>
+        <div class="card-body">Cross-functional teams share goals and metrics. Developers gain insight into production; Ops gets involved early in development. The "throw it over the wall" mentality is replaced by shared ownership.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📢</div>
+        <div class="card-title">Communication</div>
+        <div class="card-body">Information flows freely — roadmaps, release plans, incident reports, and performance metrics shared openly. Frequent stand-ups, retrospectives, and multi-channel communication ensure alignment.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎯</div>
+        <div class="card-title">Shared Responsibility</div>
+        <div class="card-body">"You build it, you run it" — developers participate in on-call, operations provide input during design. Blameless postmortems replace finger-pointing: focus on <em>why it happened</em> and how to prevent recurrence.</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="prose">
+      <h3>The CALMS Framework</h3>
+      <p>CALMS is a widely recognised model encapsulating the key pillars for successful DevOps adoption — emphasising that DevOps is not just about technology, but culture, processes, and continuous improvement.</p>
+    </div>
+
+    <div class="framework">
+      <div class="framework-title">CALMS — Five Interconnected Components</div>
+      <div class="framework-pills">
+        <div class="framework-pill">
+          <div class="letter">C</div>
+          <div class="word">Culture</div>
+          <div class="desc">Collaboration, trust, shared responsibility, and customer centricity</div>
+        </div>
+        <div class="framework-pill">
+          <div class="letter">A</div>
+          <div class="word">Automation</div>
+          <div class="desc">CI/CD, IaC, automated testing and monitoring across the pipeline</div>
+        </div>
+        <div class="framework-pill">
+          <div class="letter">L</div>
+          <div class="word">Lean</div>
+          <div class="desc">Eliminate waste, optimise flow, reduce batch sizes, build quality in</div>
+        </div>
+        <div class="framework-pill">
+          <div class="letter">M</div>
+          <div class="word">Measurement</div>
+          <div class="desc">Deployment frequency, lead time, MTTR, change failure rate</div>
+        </div>
+        <div class="framework-pill">
+          <div class="letter">S</div>
+          <div class="word">Sharing</div>
+          <div class="desc">Share knowledge, best practices, tools, and feedback across teams</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="prose">
+      <h3>The Three Ways of DevOps</h3>
+      <p>Popularised by Gene Kim, Kevin Behr, and George Spafford in <em>The Phoenix Project</em>, the Three Ways outline core principles driving DevOps success.</p>
+    </div>
+
+    <div class="accordion">
+      <div class="accordion-item">
+        <div class="accordion-toggle" onclick="toggleAcc(this)">
+          <span>🔁 The First Way — System Thinking &amp; Flow</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="accordion-body">
+          Understand and optimise the <strong>flow of work from left to right</strong> across the entire value stream. Visualise workflow (Kanban), limit Work In Progress (WIP), reduce batch sizes, and identify bottlenecks. The goal is not to optimise individual steps but the whole system.<br><br>
+          <strong>Benefits:</strong> Faster delivery, reduced lead times, improved predictability, increased throughput.
+        </div>
+      </div>
+      <div class="accordion-item">
+        <div class="accordion-toggle" onclick="toggleAcc(this)">
+          <span>📡 The Second Way — Amplify Feedback Loops</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="accordion-body">
+          Create and amplify <strong>feedback loops throughout the system</strong>. Automated tests, CI, real-time monitoring. Treat failures as learning opportunities via blameless postmortems. Build quality in at every stage rather than a final QA gate.<br><br>
+          <strong>Benefits:</strong> Faster defect detection, improved quality, enhanced understanding of customer needs.
+        </div>
+      </div>
+      <div class="accordion-item">
+        <div class="accordion-toggle" onclick="toggleAcc(this)">
+          <span>🧪 The Third Way — Continuous Learning &amp; Experimentation</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="accordion-body">
+          Foster a culture supporting <strong>experimentation, risk-taking, and continuous learning</strong>. High-performing organisations learn and adapt quickly. Practice critical processes (incident response, DR drills). Invest in skills growth and new technology adoption.<br><br>
+          <strong>Benefits:</strong> Increased innovation, faster adoption, improved morale, enhanced organisational resilience.
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="prose">
+      <h3>Key DORA Metrics</h3>
+      <p>These four metrics, from DevOps Research and Assessment, measure the performance of your DevOps practices:</p>
+    </div>
+
+    <table class="compare-table">
+      <thead>
+        <tr><th>Metric</th><th>What It Measures</th><th>Elite Performance</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-a">Deployment Frequency</td><td>How often code is deployed to production</td><td>Multiple times per day</td></tr>
+        <tr><td class="col-a">Lead Time for Changes</td><td>Time from commit to running in production</td><td>&lt; 1 hour</td></tr>
+        <tr><td class="col-a">Mean Time to Recovery (MTTR)</td><td>Average time to restore service after incident</td><td>&lt; 1 hour</td></tr>
+        <tr><td class="col-a">Change Failure Rate</td><td>% of deployments causing production failure</td><td>0–15%</td></tr>
+      </tbody>
+    </table>
+
+    <div class="divider"></div>
+
+    <div class="prose">
+      <h3>🧠 Knowledge Check</h3>
+    </div>
+
+    <div class="quiz-card">
+      <div class="quiz-question">Which component of the CALMS framework focuses on removing unnecessary manual handoffs and reducing waste in the delivery pipeline?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkQuiz(this,false)">A) Culture</div>
+        <div class="quiz-option" onclick="checkQuiz(this,false)">B) Automation</div>
+        <div class="quiz-option" onclick="checkQuiz(this,true)">C) Lean</div>
+        <div class="quiz-option" onclick="checkQuiz(this,false)">D) Sharing</div>
+      </div>
+      <div class="quiz-feedback ok">✓ Correct! Lean principles (originating from the Toyota Production System) focus on eliminating waste, optimising flow, and building quality in throughout the process.</div>
+      <div class="quiz-feedback bad">✗ Not quite. Lean is the CALMS component that specifically targets waste elimination and flow optimisation, borrowed from manufacturing principles.</div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-outline" onclick="goPage('home')">← Overview</button>
+    <button class="btn btn-primary" onclick="goPage('p2')">Next: Toolchain →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PAGE 2 ══════════════════════════════════════════════ -->
+<div id="page-p2" class="page">
+  <div class="hero" style="padding:40px 48px 36px">
+    <div class="hero-eyebrow">Module 02 · Foundations</div>
+    <h1>DevOps <span>Toolchain</span> &amp; Ecosystem</h1>
+    <p class="hero-sub">Understanding the end-to-end DevOps lifecycle and the essential tool categories that power modern software delivery.</p>
+  </div>
+
+  <div class="content-area">
+    <div class="prose">
+      <h3>The DevOps Lifecycle</h3>
+      <p>The DevOps lifecycle is a continuous, iterative loop — not a linear sequence. Each phase feeds the next, and monitoring feeds all the way back to planning.</p>
+    </div>
+
+    <div class="lifecycle">
+      <div class="lifecycle-stage">
+        <div class="lifecycle-icon">📋</div>
+        <div class="lifecycle-label">Plan</div>
+      </div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-stage">
+        <div class="lifecycle-icon">💻</div>
+        <div class="lifecycle-label">Code</div>
+      </div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-stage">
+        <div class="lifecycle-icon">🔨</div>
+        <div class="lifecycle-label">Build</div>
+      </div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-stage">
+        <div class="lifecycle-icon">🧪</div>
+        <div class="lifecycle-label">Test</div>
+      </div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-stage">
+        <div class="lifecycle-icon">📦</div>
+        <div class="lifecycle-label">Release</div>
+      </div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-stage">
+        <div class="lifecycle-icon">🚀</div>
+        <div class="lifecycle-label">Deploy</div>
+      </div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-stage">
+        <div class="lifecycle-icon">⚙️</div>
+        <div class="lifecycle-label">Operate</div>
+      </div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-stage">
+        <div class="lifecycle-icon">📊</div>
+        <div class="lifecycle-label">Monitor</div>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <div class="accordion-item">
+        <div class="accordion-toggle" onclick="toggleAcc(this)"><span>📋 Plan — Requirements &amp; Roadmapping</span><span class="arrow">▾</span></div>
+        <div class="accordion-body">Define business requirements, create user stories, architectural designs, and break work into manageable tasks. Tools: <strong>Jira, Trello, Confluence</strong>. A well-defined plan prevents scope creep and ensures alignment with business goals.</div>
+      </div>
+      <div class="accordion-item">
+        <div class="accordion-toggle" onclick="toggleAcc(this)"><span>💻 Code — Writing &amp; Version Control</span><span class="arrow">▾</span></div>
+        <div class="accordion-body">Write source code, conduct peer code reviews, write unit tests alongside code. Version control is critical here — Git tracks every change, enables branching, and provides the historical record.</div>
+      </div>
+      <div class="accordion-item">
+        <div class="accordion-toggle" onclick="toggleAcc(this)"><span>🔨 Build — Compile &amp; Package</span><span class="arrow">▾</span></div>
+        <div class="accordion-body">Transform source code into deployable artifacts. Compilation, dependency management (npm, pip, Maven), static code analysis, and creation of Docker images or JARs. <strong>Automation here is key</strong> to consistency and speed.</div>
+      </div>
+      <div class="accordion-item">
+        <div class="accordion-toggle" onclick="toggleAcc(this)"><span>🧪 Test — Quality Assurance</span><span class="arrow">▾</span></div>
+        <div class="accordion-body">Unit tests, integration tests, end-to-end tests, performance tests, security tests. Automated testing is paramount — catching defects early is 10x cheaper than fixing them in production. Tools: <strong>Jest, pytest, Selenium, JMeter</strong>.</div>
+      </div>
+      <div class="accordion-item">
+        <div class="accordion-toggle" onclick="toggleAcc(this)"><span>🚀 Deploy — Getting to Users</span><span class="arrow">▾</span></div>
+        <div class="accordion-body">Automated deployment to staging and production. Strategies include <strong>blue-green deployments</strong> (zero downtime), <strong>canary releases</strong> (gradual rollout), and <strong>rolling updates</strong>. CI/CD pipelines trigger on merge events.</div>
+      </div>
+      <div class="accordion-item">
+        <div class="accordion-toggle" onclick="toggleAcc(this)"><span>📊 Monitor — Observe &amp; Improve</span><span class="arrow">▾</span></div>
+        <div class="accordion-body">Collect metrics, logs, and traces from production. Real-time dashboards, alerting, and anomaly detection. This phase <strong>closes the feedback loop</strong> — insights from monitoring directly inform the next planning cycle.</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="prose"><h3>Core Tool Categories</h3></div>
+
+    <div class="tool-grid">
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <span class="tool-badge" style="color:#ffa657">VCS</span>
+        </div>
+        <div class="tool-role">Version Control</div>
+        <div class="tool-desc">Git, GitHub, GitLab, Bitbucket — track changes, enable collaboration, manage branches</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <span class="tool-badge" style="color:#58a6ff">CI/CD</span>
+        </div>
+        <div class="tool-role">Automation Pipelines</div>
+        <div class="tool-desc">GitHub Actions, Jenkins, CircleCI, AWS CodePipeline — build, test, deploy automatically</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <span class="tool-badge" style="color:#3fb950">IaC</span>
+        </div>
+        <div class="tool-role">Infrastructure as Code</div>
+        <div class="tool-desc">Terraform, AWS CDK, Pulumi — provision cloud infrastructure declaratively from code</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <span class="tool-badge" style="color:#d2a8ff">CM</span>
+        </div>
+        <div class="tool-role">Config Management</div>
+        <div class="tool-desc">Ansible, Chef, Puppet — ensure servers are in a desired, consistent state</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <span class="tool-badge" style="color:#79c0ff">CTR</span>
+        </div>
+        <div class="tool-role">Containers</div>
+        <div class="tool-desc">Docker, Podman — package applications with all dependencies for consistency</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <span class="tool-badge" style="color:#ff7b72">ORCH</span>
+        </div>
+        <div class="tool-role">Orchestration</div>
+        <div class="tool-desc">Kubernetes, Helm — manage containerised apps at scale with self-healing and auto-scaling</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <span class="tool-badge" style="color:#ffa657">MON</span>
+        </div>
+        <div class="tool-role">Monitoring</div>
+        <div class="tool-desc">Prometheus, Grafana, DataDog — collect metrics, visualise, alert on anomalies</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-top">
+          <span class="tool-badge" style="color:#3fb950">LOG</span>
+        </div>
+        <div class="tool-role">Logging</div>
+        <div class="tool-desc">ELK Stack, Loki, Splunk — centralise and analyse logs from distributed systems</div>
+      </div>
+    </div>
+
+    <div class="callout success">
+      <div class="callout-icon">⭐</div>
+      <div class="callout-body">
+        <strong>Tools we master in this course</strong>
+        Git · Docker · GitHub CLI · kubectl · Helm · Terraform · Ansible · Prometheus · Grafana · GitHub Actions · AWS CLI
+      </div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-outline" onclick="goPage('p1')">← DevOps Culture</button>
+    <button class="btn btn-primary" onclick="goPage('p3')">Next: Git →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PAGE 3 ══════════════════════════════════════════════ -->
+<div id="page-p3" class="page">
+  <div class="hero" style="padding:40px 48px 36px">
+    <div class="hero-eyebrow">Module 03 · Version Control</div>
+    <h1>Git Fundamentals <span>&amp; Branching</span></h1>
+    <p class="hero-sub">Master Git's core commands, branching strategies, merging, and rebasing — the foundation of all collaborative DevOps workflows.</p>
+  </div>
+
+  <div class="content-area">
+    <div class="prose"><h3>Core Git Commands</h3></div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash — Git Essentials</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="cm"># Initialize a new repository</span>
+<span class="kw">git</span> init
+
+<span class="cm"># Stage changes</span>
+<span class="kw">git</span> add README.md          <span class="cm"># stage a specific file</span>
+<span class="kw">git</span> add .                  <span class="cm"># stage all changes</span>
+
+<span class="cm"># Commit with a message</span>
+<span class="kw">git</span> commit -m <span class="st">"feat: add user authentication"</span>
+
+<span class="cm"># Check status and history</span>
+<span class="kw">git</span> status
+<span class="kw">git</span> log --oneline --graph --all
+
+<span class="cm"># Create and switch branches (modern syntax)</span>
+<span class="kw">git</span> branch feature/user-profile
+<span class="kw">git</span> switch feature/user-profile
+
+<span class="cm"># Create + switch in one step</span>
+<span class="kw">git</span> switch -c feature/new-login</div>
+    </div>
+
+    <div class="prose"><h3>Branching Strategies Compared</h3></div>
+
+    <table class="compare-table">
+      <thead>
+        <tr><th>Feature</th><th class="col-a">Gitflow</th><th class="col-b">GitHub Flow</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Primary Branches</td><td>main, develop</td><td>main only</td></tr>
+        <tr><td>Complexity</td><td>High — structured</td><td>Low — simple</td></tr>
+        <tr><td>Release Management</td><td>Dedicated release branches</td><td>Direct merge to main</td></tr>
+        <tr><td>Hotfixes</td><td>Dedicated hotfix branches from main</td><td>Short-lived branch from main</td></tr>
+        <tr><td>Best For</td><td>Scheduled releases, large teams</td><td>Continuous delivery, startups</td></tr>
+        <tr><td>CI/CD Integration</td><td>Can integrate, not primary design</td><td>Designed for CI/CD</td></tr>
+      </tbody>
+    </table>
+
+    <div class="prose"><h3>Gitflow Branch Structure</h3></div>
+
+    <div class="framework">
+      <div class="framework-title">Gitflow — Branch Roles</div>
+      <div class="framework-pills">
+        <div class="framework-pill">
+          <div class="letter" style="font-size:18px">main</div>
+          <div class="desc">Production-ready code. Always stable and deployable. Tagged with version numbers.</div>
+        </div>
+        <div class="framework-pill">
+          <div class="letter" style="font-size:18px">develop</div>
+          <div class="desc">Integration branch. All features merge here before release.</div>
+        </div>
+        <div class="framework-pill">
+          <div class="letter" style="font-size:18px">feature/</div>
+          <div class="desc">Branch from develop. One per feature. Merge back to develop via PR.</div>
+        </div>
+        <div class="framework-pill">
+          <div class="letter" style="font-size:18px">release/</div>
+          <div class="desc">Branch from develop. Final testing + fixes. Merge to main AND develop.</div>
+        </div>
+        <div class="framework-pill">
+          <div class="letter" style="font-size:18px">hotfix/</div>
+          <div class="desc">Branch from main. Fix critical prod bug. Merge to main AND develop.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prose"><h3>Merge vs. Rebase</h3></div>
+
+    <div class="accordion">
+      <div class="accordion-item">
+        <div class="accordion-toggle" onclick="toggleAcc(this)"><span>🔀 Fast-Forward Merge</span><span class="arrow">▾</span></div>
+        <div class="accordion-body">Occurs when the target branch (<code>main</code>) has NOT diverged from the source branch. Git simply moves the pointer forward — no new commit created. Results in a clean, linear history. Ideal for short-lived branches merged quickly.</div>
+      </div>
+      <div class="accordion-item">
+        <div class="accordion-toggle" onclick="toggleAcc(this)"><span>🔀 Three-Way Merge</span><span class="arrow">▾</span></div>
+        <div class="accordion-body">When both branches have new commits since their common ancestor, Git combines them and creates a <strong>merge commit</strong> with two parents. Preserves the history of parallel development. If conflicts arise, Git marks them with <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> markers for manual resolution.</div>
+      </div>
+      <div class="accordion-item">
+        <div class="accordion-toggle" onclick="toggleAcc(this)"><span>♻️ Rebase — Rewrite History</span><span class="arrow">▾</span></div>
+        <div class="accordion-body">Reapplies commits from your branch onto a new base, creating a <strong>linear history</strong>. Changes commit SHAs. <br><br>
+          <strong style="color:#ff7b72">⚠️ Golden Rule:</strong> Never rebase commits that have already been pushed to a shared remote repository. Only rebase local, private branches.</div>
+      </div>
+    </div>
+
+    <div class="code-block" style="margin-top:20px">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash — Rebase Workflow</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="cm"># Bring feature branch up-to-date with main (linear history)</span>
+<span class="kw">git</span> switch main
+<span class="kw">git</span> pull origin main
+<span class="kw">git</span> switch my-feature-branch
+<span class="kw">git</span> rebase main
+
+<span class="cm"># Interactive rebase — squash/edit last 3 commits</span>
+<span class="kw">git</span> rebase -i HEAD~<span class="num">3</span>
+
+<span class="cm"># If conflicts arise during rebase:</span>
+<span class="cm"># 1. Resolve conflict in file</span>
+<span class="kw">git</span> add resolved-file.txt
+<span class="kw">git</span> rebase --continue
+
+<span class="cm"># Abort rebase entirely</span>
+<span class="kw">git</span> rebase --abort</div>
+    </div>
+
+    <div class="callout warning">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <strong>Golden Rule of Rebasing</strong>
+        Never rebase commits that have already been pushed to a shared remote repository. Rebasing rewrites commit SHAs — this breaks the history for all other collaborators who have that branch.
+      </div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-outline" onclick="goPage('p2')">← Toolchain</button>
+    <button class="btn btn-primary" onclick="goPage('p4')">Next: Pull Requests →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PAGE 4 ══════════════════════════════════════════════ -->
+<div id="page-p4" class="page">
+  <div class="hero" style="padding:40px 48px 36px">
+    <div class="hero-eyebrow">Module 04 · Collaboration</div>
+    <h1>Collaborative Workflows <span>&amp; Pull Requests</span></h1>
+    <p class="hero-sub">Remote operations, pull requests, code reviews, and conflict resolution — the backbone of team software delivery.</p>
+  </div>
+  <div class="content-area">
+    <div class="prose"><h3>Remote Repository Operations</h3></div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash — Remote Operations</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="cm"># Clone a remote repository</span>
+<span class="kw">git</span> clone https://github.com/user/repo.git
+
+<span class="cm"># Push local branch to remote</span>
+<span class="kw">git</span> push -u origin feature/add-greeting
+
+<span class="cm"># Pull (fetch + merge) from remote</span>
+<span class="kw">git</span> pull origin main
+
+<span class="cm"># Fetch without merging (safe — update remote-tracking branches)</span>
+<span class="kw">git</span> fetch origin
+
+<span class="cm"># See remote branches</span>
+<span class="kw">git</span> branch -r
+
+<span class="cm"># Track a remote branch locally</span>
+<span class="kw">git</span> switch --track origin/feature/new-api</div>
+    </div>
+
+    <div class="prose"><h3>Pull Request Lifecycle</h3></div>
+
+    <div class="step-list">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Create a feature branch</div>
+          <div class="step-body">Branch from the latest <code>main</code> with a descriptive name: <code>feature/add-user-auth</code></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Commit and push</div>
+          <div class="step-body">Work in small, focused commits. Push the branch to the remote: <code>git push -u origin feature/add-user-auth</code></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Open a Pull Request</div>
+          <div class="step-body">On GitHub, open a PR with a clear title, description of what changed and why, and link to the relevant issue.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">Automated CI checks run</div>
+          <div class="step-body">GitHub Actions triggers — builds, tests, linters all run against the PR. Status checks must pass.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-title">Code Review</div>
+          <div class="step-body">Reviewers examine diffs, leave comments on specific lines. Focus on correctness, readability, security, performance, and test coverage.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <div class="step-title">Address feedback &amp; merge</div>
+          <div class="step-body">Author resolves comments, pushes updates. Once approved and checks pass, merge into main. Delete the feature branch.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="prose"><h3>Code Review Best Practices</h3></div>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">🔍</div>
+        <div class="card-title">For Reviewers</div>
+        <div class="card-body">Be specific, not vague. "This loop could be O(n²) for large datasets — consider a hash map" beats "this is slow". Distinguish <em>must-fix</em> from suggestions. Respond within 24h.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">✍️</div>
+        <div class="card-title">For Authors</div>
+        <div class="card-body">Keep PRs small (&lt;400 lines). Write a clear description. Link to the issue. Don't take feedback personally — it's about the code, not you.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🤖</div>
+        <div class="card-title">Automate First</div>
+        <div class="card-body">Let CI handle formatting, linting, and unit tests. Reserve human review for logic, architecture, and maintainability decisions.</div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash — Resolving Merge Conflicts</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="cm"># Conflict markers in a file look like:</span>
+<span class="cm"><<<<<<< HEAD</span>
+console.log(<span class="st">"Hello from feature branch"</span>);
+<span class="cm">=======</span>
+console.log(<span class="st">"Hello from main branch"</span>);
+<span class="cm">>>>>>>> main</span>
+
+<span class="cm"># Steps to resolve:</span>
+<span class="cm"># 1. Manually edit the file — remove markers, keep desired code</span>
+<span class="kw">git</span> add resolved-file.js
+<span class="kw">git</span> commit             <span class="cm"># Git pre-fills the merge commit message</span></div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-outline" onclick="goPage('p3')">← Git Fundamentals</button>
+    <button class="btn btn-primary" onclick="goPage('p5')">Next: GitOps →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PAGE 5 ══════════════════════════════════════════════ -->
+<div id="page-p5" class="page">
+  <div class="hero" style="padding:40px 48px 36px">
+    <div class="hero-eyebrow">Module 05 · Advanced Git</div>
+    <h1><span>GitOps</span> — Git as the Single Source of Truth</h1>
+    <p class="hero-sub">A revolutionary operational framework that uses Git as the single source of truth for declarative infrastructure and continuous delivery.</p>
+  </div>
+  <div class="content-area">
+    <div class="prose">
+      <h3>What is GitOps?</h3>
+      <p>GitOps is an operational framework where the <strong>desired state of your entire system</strong> — infrastructure and applications — is declared in a Git repository. An automated agent continuously reconciles the actual state with the declared state.</p>
+      <h4>Declarative vs. Imperative</h4>
+    </div>
+    <table class="compare-table">
+      <thead><tr><th>Imperative</th><th>Declarative (GitOps)</th></tr></thead>
+      <tbody>
+        <tr><td>"Install Nginx, then configure port 80, then start service"</td><td>"I want Nginx running on port 80 — figure out the steps"</td></tr>
+        <tr><td>Scripts that describe HOW to reach a state</td><td>Manifests that describe WHAT state you want</td></tr>
+        <tr><td>Hard to reproduce, version, or audit</td><td>Version-controlled, reviewable, auditable via Git history</td></tr>
+      </tbody>
+    </table>
+
+    <div class="prose"><h3>The GitOps Loop</h3></div>
+
+    <div class="step-list">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Developer commits to Git</div>
+          <div class="step-body">Application code changes trigger a CI pipeline. A new container image is built and tagged.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Infrastructure change declared in Git</div>
+          <div class="step-body">A separate repo (or folder) holds Kubernetes manifests / Helm charts. The image tag is updated in a YAML file.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Pull Request &amp; Review</div>
+          <div class="step-body">Infrastructure change goes through a PR. Reviewed for correctness and policy compliance before merge.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">GitOps Agent Reconciles</div>
+          <div class="step-body">Argo CD or Flux detects the change in Git and automatically applies it to the Kubernetes cluster — no manual <code>kubectl apply</code> needed.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">🔄</div>
+        <div class="card-title">Argo CD</div>
+        <div class="card-body">Kubernetes-native GitOps tool. Continuously monitors Git repos and syncs cluster state. Visual dashboard shows sync status of every resource.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌊</div>
+        <div class="card-title">Flux</div>
+        <div class="card-body">CNCF project. Lightweight, CLI-first GitOps operator. Multi-tenancy support, Helm controller integration, and image automation.</div>
+      </div>
+    </div>
+
+    <div class="callout success">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        <strong>Benefits of GitOps</strong>
+        Speed (automated deployments), Reliability (declarative state, automated reconciliation), Security (Git audit trail for every change, PR reviews for all infra changes), Collaboration (familiar Git workflows for infra just like app code).
+      </div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-outline" onclick="goPage('p4')">← Pull Requests</button>
+    <button class="btn btn-primary" onclick="goPage('p6')">Next: Shell Scripting →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PAGE 6 ══════════════════════════════════════════════ -->
+<div id="page-p6" class="page">
+  <div class="hero" style="padding:40px 48px 36px">
+    <div class="hero-eyebrow">Module 06 · Automation</div>
+    <h1>Shell Scripting <span>for DevOps</span></h1>
+    <p class="hero-sub">Automating deployments, CI/CD pipelines, system administration, and data processing through Bash scripting.</p>
+  </div>
+  <div class="content-area">
+    <div class="prose"><h3>Anatomy of a Shell Script</h3></div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash — deploy.sh</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="cm">#!/bin/bash</span>
+<span class="cm"># ↑ Shebang: tells the OS to use /bin/bash as the interpreter</span>
+
+<span class="cm"># ── Variables ──</span>
+<span class="var">APP_NAME</span>=<span class="st">"my-webapp"</span>
+<span class="var">VERSION</span>=<span class="st">"1.2.0"</span>
+<span class="var">DEPLOY_ENV</span>=<span class="st">"production"</span>
+
+<span class="cm"># ── Command substitution ──</span>
+<span class="var">CURRENT_DATE</span>=$(<span class="fn">date</span> +%Y-%m-%d)
+<span class="fn">echo</span> <span class="st">"Deploying </span><span class="var">$APP_NAME</span> <span class="st">v</span><span class="var">$VERSION</span><span class="st"> on </span><span class="var">$CURRENT_DATE</span><span class="st">"</span>
+
+<span class="cm"># ── Conditional logic ──</span>
+<span class="kw">if</span> [ <span class="st">"$DEPLOY_ENV"</span> == <span class="st">"production"</span> ]; <span class="kw">then</span>
+  <span class="fn">echo</span> <span class="st">"⚠️  Production deploy — running extra checks..."</span>
+  ./run_smoke_tests.sh
+<span class="kw">elif</span> [ <span class="st">"$DEPLOY_ENV"</span> == <span class="st">"staging"</span> ]; <span class="kw">then</span>
+  <span class="fn">echo</span> <span class="st">"Deploying to staging"</span>
+<span class="kw">else</span>
+  <span class="fn">echo</span> <span class="st">"Unknown environment: $DEPLOY_ENV"</span>
+  <span class="kw">exit</span> <span class="num">1</span>
+<span class="kw">fi</span>
+
+<span class="cm"># ── For loop — deploy to multiple servers ──</span>
+<span class="kw">for</span> <span class="var">SERVER</span> <span class="kw">in</span> web-01 web-02 web-03; <span class="kw">do</span>
+  <span class="fn">echo</span> <span class="st">"Deploying to </span><span class="var">$SERVER</span><span class="st">..."</span>
+  ssh deploy@<span class="var">$SERVER</span> <span class="st">"./deploy-app.sh </span><span class="var">$VERSION</span><span class="st">"</span>
+<span class="kw">done</span>
+
+<span class="fn">echo</span> <span class="st">"✅ Deployment complete!"</span></div>
+    </div>
+
+    <div class="prose"><h3>Debugging Shell Scripts</h3></div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash — Debugging Techniques</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="cm"># Run with verbose mode — prints each command before execution</span>
+bash -x deploy.sh
+
+<span class="cm"># Check syntax without running</span>
+bash -n deploy.sh
+
+<span class="cm"># Enable verbose inside the script</span>
+<span class="kw">set</span> -x   <span class="cm"># start tracing</span>
+<span class="kw">set</span> +x   <span class="cm"># stop tracing</span>
+
+<span class="cm"># Exit immediately on error (recommended for production scripts)</span>
+<span class="kw">set</span> -e
+
+<span class="cm"># Treat undefined variables as errors</span>
+<span class="kw">set</span> -u
+
+<span class="cm"># Pipe failures propagate (don't silently swallow errors)</span>
+<span class="kw">set</span> -o pipefail</div>
+    </div>
+
+    <div class="prose"><h3>Log Processing with Pipes</h3></div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash — Log Analysis</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="cm"># Extract all ERROR lines to a separate file</span>
+cat app.log | grep <span class="st">'ERROR'</span> > errors.log
+
+<span class="cm"># Count warnings</span>
+cat app.log | grep <span class="st">'WARN'</span> | wc -l
+
+<span class="cm"># Top 10 most frequent IPs hitting your web server</span>
+awk <span class="st">'{print $1}'</span> access.log | sort | uniq -c | sort -rn | head -<span class="num">10</span>
+
+<span class="cm"># Monitor logs in real time</span>
+tail -f /var/log/app.log | grep --line-buffered <span class="st">'ERROR'</span></div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>DevOps Use Cases for Shell Scripting</strong>
+        Automated deployments · CI/CD pipeline steps · Health checks and monitoring · Backup automation · Log rotation · Environment setup for new servers · Pre/post-Terraform hooks · Docker build automation
+      </div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-outline" onclick="goPage('p5')">← GitOps</button>
+    <button class="btn btn-primary" onclick="goPage('p7')">Next: Docker →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PAGE 7 ══════════════════════════════════════════════ -->
+<div id="page-p7" class="page">
+  <div class="hero" style="padding:40px 48px 36px">
+    <div class="hero-eyebrow">Module 07 · Containers</div>
+    <h1>Containerization <span>&amp; Docker</span></h1>
+    <p class="hero-sub">Package applications with all their dependencies into portable, consistent containers that run the same everywhere.</p>
+  </div>
+  <div class="content-area">
+    <div class="prose">
+      <h3>Why Containers?</h3>
+      <p>The classic "it works on my machine" problem. Containers solve environment inconsistency by bundling the application code, runtime, system tools, libraries, and settings into a single, self-contained unit.</p>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">dockerfile — Production-Grade Node.js App</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="cm"># ── Stage 1: Build ──</span>
+<span class="kw">FROM</span> node:<span class="num">20</span>-alpine <span class="kw">AS</span> builder
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> package*.json ./
+<span class="kw">RUN</span> npm ci --only=production
+
+<span class="cm"># ── Stage 2: Run ──</span>
+<span class="kw">FROM</span> node:<span class="num">20</span>-alpine
+<span class="kw">WORKDIR</span> /app
+
+<span class="cm"># Security: run as non-root user</span>
+<span class="kw">RUN</span> addgroup -S appgroup && adduser -S appuser -G appgroup
+
+<span class="kw">COPY</span> --from=builder /app/node_modules ./node_modules
+<span class="kw">COPY</span> . .
+
+<span class="kw">USER</span> appuser
+<span class="kw">EXPOSE</span> <span class="num">3000</span>
+<span class="kw">CMD</span> [<span class="st">"node"</span>, <span class="st">"server.js"</span>]</div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash — Docker Essentials</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="cm"># Build an image</span>
+docker build -t my-app:<span class="num">1.0</span> .
+
+<span class="cm"># Run a container</span>
+docker run -d -p <span class="num">3000</span>:<span class="num">3000</span> --name webapp my-app:<span class="num">1.0</span>
+
+<span class="cm"># View running containers</span>
+docker ps
+
+<span class="cm"># Stream container logs</span>
+docker logs -f webapp
+
+<span class="cm"># Execute a command inside running container</span>
+docker exec -it webapp /bin/sh
+
+<span class="cm"># Push to a registry</span>
+docker tag my-app:<span class="num">1.0</span> ghcr.io/username/my-app:<span class="num">1.0</span>
+docker push ghcr.io/username/my-app:<span class="num">1.0</span></div>
+    </div>
+
+    <div class="prose"><h3>Docker Compose — Multi-Container Apps</h3></div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">yaml — docker-compose.yml</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="var">version</span>: <span class="st">'3.9'</span>
+
+<span class="var">services</span>:
+  <span class="var">web</span>:
+    <span class="var">build</span>: .
+    <span class="var">ports</span>:
+      - <span class="st">"3000:3000"</span>
+    <span class="var">environment</span>:
+      - <span class="var">DATABASE_URL</span>=postgresql://db/<span class="var">myapp</span>
+    <span class="var">depends_on</span>:
+      - db
+      - redis
+
+  <span class="var">db</span>:
+    <span class="var">image</span>: postgres:<span class="num">16</span>-alpine
+    <span class="var">volumes</span>:
+      - pgdata:/var/lib/postgresql/data
+    <span class="var">environment</span>:
+      <span class="var">POSTGRES_PASSWORD</span>: <span class="st">"secret"</span>
+
+  <span class="var">redis</span>:
+    <span class="var">image</span>: redis:<span class="num">7</span>-alpine
+
+<span class="var">volumes</span>:
+  <span class="var">pgdata</span>:</div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash — Docker Compose Commands</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body">docker compose up -d          <span class="cm"># Start all services in background</span>
+docker compose logs -f web    <span class="cm"># Follow logs for the web service</span>
+docker compose ps             <span class="cm"># Check status of all services</span>
+docker compose down -v        <span class="cm"># Stop and remove containers + volumes</span></div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-outline" onclick="goPage('p6')">← Shell Scripting</button>
+    <button class="btn btn-primary" onclick="goPage('p8')">Next: CI/CD →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PAGE 8 ══════════════════════════════════════════════ -->
+<div id="page-p8" class="page">
+  <div class="hero" style="padding:40px 48px 36px">
+    <div class="hero-eyebrow">Module 08 · Automation</div>
+    <h1>CI/CD <span>Pipelines</span></h1>
+    <p class="hero-sub">Automating build, test, and deployment — from code commit to production in minutes, not days.</p>
+  </div>
+  <div class="content-area">
+    <div class="prose">
+      <h3>GitHub Actions — Pipeline as Code</h3>
+      <p>GitHub Actions defines workflows as YAML files stored in <code>.github/workflows/</code>. Triggered by events (push, PR, schedule) and run on GitHub-hosted or self-hosted runners.</p>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">yaml — .github/workflows/ci-cd.yml</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="var">name</span>: CI/CD Pipeline
+
+<span class="var">on</span>:
+  <span class="var">push</span>:
+    <span class="var">branches</span>: [main]
+  <span class="var">pull_request</span>:
+    <span class="var">branches</span>: [main]
+
+<span class="var">jobs</span>:
+  <span class="cm"># ── Job 1: Build & Test ──</span>
+  <span class="var">test</span>:
+    <span class="var">runs-on</span>: ubuntu-latest
+    <span class="var">steps</span>:
+      - <span class="var">uses</span>: actions/checkout@v4
+
+      - <span class="var">name</span>: Setup Node.js
+        <span class="var">uses</span>: actions/setup-node@v4
+        <span class="var">with</span>:
+          <span class="var">node-version</span>: <span class="st">'20'</span>
+
+      - <span class="var">name</span>: Install dependencies
+        <span class="var">run</span>: npm ci
+
+      - <span class="var">name</span>: Run tests
+        <span class="var">run</span>: npm test
+
+      - <span class="var">name</span>: Run linter
+        <span class="var">run</span>: npm run lint
+
+  <span class="cm"># ── Job 2: Build & Push Docker Image ──</span>
+  <span class="var">build-push</span>:
+    <span class="var">needs</span>: test
+    <span class="var">runs-on</span>: ubuntu-latest
+    <span class="var">if</span>: github.ref == <span class="st">'refs/heads/main'</span>
+    <span class="var">steps</span>:
+      - <span class="var">uses</span>: actions/checkout@v4
+
+      - <span class="var">name</span>: Login to GHCR
+        <span class="var">uses</span>: docker/login-action@v3
+        <span class="var">with</span>:
+          <span class="var">registry</span>: ghcr.io
+          <span class="var">username</span>: ${{ github.actor }}
+          <span class="var">password</span>: ${{ secrets.GITHUB_TOKEN }}
+
+      - <span class="var">name</span>: Build and push
+        <span class="var">uses</span>: docker/build-push-action@v5
+        <span class="var">with</span>:
+          <span class="var">push</span>: <span class="kw">true</span>
+          <span class="var">tags</span>: ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+  <span class="cm"># ── Job 3: Deploy to Kubernetes ──</span>
+  <span class="var">deploy</span>:
+    <span class="var">needs</span>: build-push
+    <span class="var">runs-on</span>: ubuntu-latest
+    <span class="var">steps</span>:
+      - <span class="var">name</span>: Deploy with Helm
+        <span class="var">run</span>: |
+          helm upgrade --install my-app ./chart \
+            --set image.tag=${{ github.sha }} \
+            --namespace production</div>
+    </div>
+
+    <div class="prose"><h3>Deployment Strategies</h3></div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">🔵🟢</div>
+        <div class="card-title">Blue-Green</div>
+        <div class="card-body">Two identical environments. Deploy to Green while Blue serves traffic. Switch the load balancer instantly. Zero downtime. Easy rollback — just switch back to Blue.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🐦</div>
+        <div class="card-title">Canary Release</div>
+        <div class="card-body">Route a small % of traffic (5-10%) to the new version. Monitor metrics. Gradually increase traffic if healthy. Roll back immediately if error rates spike.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔄</div>
+        <div class="card-title">Rolling Update</div>
+        <div class="card-body">Replace pods/instances one by one. Always have N-1 instances on old version + 1 on new. Default Kubernetes strategy. Graceful with configurable surge/unavailability.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-outline" onclick="goPage('p7')">← Docker</button>
+    <button class="btn btn-primary" onclick="goPage('p9')">Next: Terraform →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PAGE 9 ══════════════════════════════════════════════ -->
+<div id="page-p9" class="page">
+  <div class="hero" style="padding:40px 48px 36px">
+    <div class="hero-eyebrow">Module 09 · Infrastructure</div>
+    <h1>Infrastructure as Code <span>with Terraform</span></h1>
+    <p class="hero-sub">Provision and manage cloud infrastructure declaratively — version-controlled, reproducible, and automated.</p>
+  </div>
+  <div class="content-area">
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">hcl — main.tf — AWS VPC + EC2</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="fn">terraform</span> {
+  required_providers {
+    aws = {
+      source  = <span class="st">"hashicorp/aws"</span>
+      version = <span class="st">"~> 5.0"</span>
+    }
+  }
+  backend <span class="st">"s3"</span> {
+    bucket = <span class="st">"my-terraform-state"</span>
+    key    = <span class="st">"prod/terraform.tfstate"</span>
+    region = <span class="st">"us-east-1"</span>
+  }
+}
+
+provider <span class="st">"aws"</span> {
+  region = var.aws_region
+}
+
+<span class="cm"># ── VPC ──</span>
+resource <span class="st">"aws_vpc"</span> <span class="st">"main"</span> {
+  cidr_block           = <span class="st">"10.0.0.0/16"</span>
+  enable_dns_hostnames = <span class="kw">true</span>
+  tags = { Name = <span class="st">"${var.project_name}-vpc"</span> }
+}
+
+<span class="cm"># ── EC2 Instance ──</span>
+resource <span class="st">"aws_instance"</span> <span class="st">"web"</span> {
+  ami           = data.aws_ami.ubuntu.id
+  instance_type = <span class="st">"t3.micro"</span>
+  subnet_id     = aws_subnet.public.id
+
+  tags = {
+    Name        = <span class="st">"web-server"</span>
+    Environment = var.environment
+  }
+}</div>
+    </div>
+
+    <div class="prose"><h3>Terraform Workflow</h3></div>
+    <div class="step-list">
+      <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">terraform init</div><div class="step-body">Download providers, initialise backend for state storage. Run once per new workspace or when providers change.</div></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">terraform plan</div><div class="step-body">Preview what changes Terraform will make. Shows resources to add, change, or destroy. Review carefully before applying — especially in production.</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">terraform apply</div><div class="step-body">Apply the planned changes. Terraform creates/modifies/destroys resources and updates the state file. Use <code>--auto-approve</code> only in CI pipelines.</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">terraform destroy</div><div class="step-body">Tear down all resources managed by this configuration. Use with extreme care in production.</div></div></div>
+    </div>
+
+    <div class="callout warning">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <strong>State Management</strong>
+        Always use a remote backend (S3 + DynamoDB for AWS) for Terraform state in team environments. Never commit <code>terraform.tfstate</code> to Git — it contains sensitive information and causes conflicts in teams.
+      </div>
+    </div>
+
+    <div class="prose"><h3>Terraform Modules — Reusable Building Blocks</h3></div>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">hcl — Using a Module</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body">module <span class="st">"vpc"</span> {
+  source  = <span class="st">"terraform-aws-modules/vpc/aws"</span>
+  version = <span class="st">"5.0"</span>
+
+  name = <span class="st">"my-vpc"</span>
+  cidr = <span class="st">"10.0.0.0/16"</span>
+
+  azs             = [<span class="st">"us-east-1a"</span>, <span class="st">"us-east-1b"</span>]
+  private_subnets = [<span class="st">"10.0.1.0/24"</span>, <span class="st">"10.0.2.0/24"</span>]
+  public_subnets  = [<span class="st">"10.0.101.0/24"</span>, <span class="st">"10.0.102.0/24"</span>]
+
+  enable_nat_gateway = <span class="kw">true</span>
+}
+
+<span class="cm"># Access module outputs</span>
+output <span class="st">"vpc_id"</span> {
+  value = module.vpc.vpc_id
+}</div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-outline" onclick="goPage('p8')">← CI/CD</button>
+    <button class="btn btn-primary" onclick="goPage('p10')">Next: Ansible →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PAGE 10 ══════════════════════════════════════════════ -->
+<div id="page-p10" class="page">
+  <div class="hero" style="padding:40px 48px 36px">
+    <div class="hero-eyebrow">Module 10 · Configuration Management</div>
+    <h1>Ansible <span>Automation</span></h1>
+    <p class="hero-sub">Configure, deploy, and orchestrate servers at scale using agentless, YAML-based playbooks.</p>
+  </div>
+  <div class="content-area">
+    <div class="prose">
+      <p>Ansible is agentless — it connects to servers via SSH and pushes configuration. No daemon to manage on target hosts. Playbooks are idempotent: running them multiple times produces the same result.</p>
+    </div>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">yaml — deploy-webserver.yml</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body">---
+- <span class="var">name</span>: Configure and deploy web server
+  <span class="var">hosts</span>: webservers
+  <span class="var">become</span>: <span class="kw">true</span>   <span class="cm"># run as sudo</span>
+
+  <span class="var">vars</span>:
+    <span class="var">app_version</span>: <span class="st">"1.2.0"</span>
+    <span class="var">nginx_port</span>: <span class="num">80</span>
+
+  <span class="var">tasks</span>:
+    - <span class="var">name</span>: Install Nginx
+      <span class="var">apt</span>:
+        <span class="var">name</span>: nginx
+        <span class="var">state</span>: present
+        <span class="var">update_cache</span>: <span class="kw">yes</span>
+
+    - <span class="var">name</span>: Deploy application config
+      <span class="var">template</span>:
+        <span class="var">src</span>: templates/nginx.conf.j2
+        <span class="var">dest</span>: /etc/nginx/sites-available/myapp
+      <span class="var">notify</span>: Restart Nginx
+
+    - <span class="var">name</span>: Ensure Nginx is running and enabled
+      <span class="var">service</span>:
+        <span class="var">name</span>: nginx
+        <span class="var">state</span>: started
+        <span class="var">enabled</span>: <span class="kw">yes</span>
+
+  <span class="var">handlers</span>:
+    - <span class="var">name</span>: Restart Nginx
+      <span class="var">service</span>:
+        <span class="var">name</span>: nginx
+        <span class="var">state</span>: restarted</div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">ini — inventory.ini</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body">[webservers]
+web-01.example.com ansible_user=ubuntu
+web-02.example.com ansible_user=ubuntu
+web-03.example.com ansible_user=ubuntu
+
+[databases]
+db-01.example.com ansible_user=ubuntu
+
+[production:children]
+webservers
+databases</div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash — Running Playbooks</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="cm"># Run a playbook</span>
+ansible-playbook -i inventory.ini deploy-webserver.yml
+
+<span class="cm"># Dry run (check mode) — see what would change</span>
+ansible-playbook -i inventory.ini deploy-webserver.yml --check
+
+<span class="cm"># Target a specific host or group</span>
+ansible-playbook -i inventory.ini deploy.yml --limit web-01
+
+<span class="cm"># Pass extra variables</span>
+ansible-playbook deploy.yml -e <span class="st">"app_version=2.0.0"</span>
+
+<span class="cm"># Ad-hoc command — check disk space on all webservers</span>
+ansible webservers -i inventory.ini -m shell -a <span class="st">"df -h"</span></div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-outline" onclick="goPage('p9')">← Terraform</button>
+    <button class="btn btn-primary" onclick="goPage('p11')">Next: Kubernetes →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PAGE 11 ══════════════════════════════════════════════ -->
+<div id="page-p11" class="page">
+  <div class="hero" style="padding:40px 48px 36px">
+    <div class="hero-eyebrow">Module 11 · Orchestration</div>
+    <h1>Kubernetes <span>&amp; Container Orchestration</span></h1>
+    <p class="hero-sub">Deploy, scale, and manage containerised applications across clusters of machines with self-healing and auto-scaling.</p>
+  </div>
+  <div class="content-area">
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">yaml — deployment.yaml</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-webapp
+  namespace: production
+spec:
+  replicas: <span class="num">3</span>
+  selector:
+    matchLabels:
+      app: my-webapp
+  template:
+    metadata:
+      labels:
+        app: my-webapp
+    spec:
+      containers:
+      - name: webapp
+        image: ghcr.io/org/my-webapp:<span class="num">1.2.0</span>
+        ports:
+        - containerPort: <span class="num">3000</span>
+        resources:
+          requests:
+            memory: <span class="st">"64Mi"</span>
+            cpu: <span class="st">"250m"</span>
+          limits:
+            memory: <span class="st">"128Mi"</span>
+            cpu: <span class="st">"500m"</span>
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: <span class="num">3000</span>
+          initialDelaySeconds: <span class="num">30</span>
+          periodSeconds: <span class="num">10</span>
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-webapp-svc
+spec:
+  selector:
+    app: my-webapp
+  ports:
+  - port: <span class="num">80</span>
+    targetPort: <span class="num">3000</span>
+  type: ClusterIP</div>
+    </div>
+
+    <div class="prose"><h3>Essential kubectl Commands</h3></div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash — kubectl Cheat Sheet</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="cm"># Apply manifests</span>
+kubectl apply -f deployment.yaml
+
+<span class="cm"># Check status</span>
+kubectl get pods -n production
+kubectl get deployments -n production
+kubectl get services -n production
+
+<span class="cm"># Describe a resource (shows events and status)</span>
+kubectl describe pod my-webapp-abc123 -n production
+
+<span class="cm"># Stream logs</span>
+kubectl logs -f deployment/my-webapp -n production
+
+<span class="cm"># Shell into a pod</span>
+kubectl exec -it my-webapp-abc123 -n production -- /bin/sh
+
+<span class="cm"># Scale a deployment</span>
+kubectl scale deployment my-webapp --replicas=<span class="num">5</span> -n production
+
+<span class="cm"># Rolling update</span>
+kubectl set image deployment/my-webapp webapp=ghcr.io/org/my-webapp:<span class="num">1.3.0</span>
+
+<span class="cm"># Rollback</span>
+kubectl rollout undo deployment/my-webapp -n production</div>
+    </div>
+
+    <div class="prose"><h3>Helm — Kubernetes Package Manager</h3></div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash — Helm Commands</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="cm"># Install a chart from a registry</span>
+helm install nginx-ingress ingress-nginx/ingress-nginx \
+  --namespace ingress-nginx --create-namespace
+
+<span class="cm"># Install your own chart with custom values</span>
+helm upgrade --install my-app ./charts/my-app \
+  --namespace production \
+  --values values-prod.yaml \
+  --set image.tag=<span class="num">1.2.0</span>
+
+<span class="cm"># List releases</span>
+helm list -n production
+
+<span class="cm"># Rollback to previous revision</span>
+helm rollback my-app <span class="num">1</span> -n production</div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-outline" onclick="goPage('p10')">← Ansible</button>
+    <button class="btn btn-primary" onclick="goPage('p12')">Next: Monitoring →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PAGE 12 ══════════════════════════════════════════════ -->
+<div id="page-p12" class="page">
+  <div class="hero" style="padding:40px 48px 36px">
+    <div class="hero-eyebrow">Module 12 · Observability</div>
+    <h1>Monitoring with <span>Prometheus &amp; Grafana</span></h1>
+    <p class="hero-sub">Collect, query, and visualise metrics to understand system health and drive data-driven decisions.</p>
+  </div>
+  <div class="content-area">
+    <div class="prose"><h3>Prometheus Architecture</h3></div>
+    <div class="cards-grid">
+      <div class="card"><div class="card-icon">🕷️</div><div class="card-title">Scrape</div><div class="card-body">Prometheus <em>pulls</em> metrics from targets (apps, exporters) via HTTP <code>/metrics</code> endpoint at configurable intervals.</div></div>
+      <div class="card"><div class="card-icon">🗄️</div><div class="card-title">Store</div><div class="card-body">Time-series database stores all metrics as (timestamp, value) pairs indexed by metric name + label set.</div></div>
+      <div class="card"><div class="card-icon">🔔</div><div class="card-title">Alert</div><div class="card-body">Alertmanager receives firing alerts and routes them to Slack, PagerDuty, email, or webhook endpoints.</div></div>
+      <div class="card"><div class="card-icon">📊</div><div class="card-title">Visualise</div><div class="card-body">Grafana queries Prometheus via PromQL and renders dashboards with time-series graphs, gauges, and heatmaps.</div></div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">promql — PromQL Examples</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body"><span class="cm"># HTTP request rate per second (over 5m window)</span>
+rate(http_requests_total[<span class="num">5m</span>])
+
+<span class="cm"># Error rate — % of 5xx responses</span>
+sum(rate(http_requests_total{status=~<span class="st">"5.."</span>}[<span class="num">5m</span>]))
+  /
+sum(rate(http_requests_total[<span class="num">5m</span>])) * <span class="num">100</span>
+
+<span class="cm"># 99th percentile latency</span>
+histogram_quantile(<span class="num">0.99</span>,
+  rate(http_request_duration_seconds_bucket[<span class="num">5m</span>])
+)
+
+<span class="cm"># CPU usage per pod in Kubernetes</span>
+sum by (pod) (
+  rate(container_cpu_usage_seconds_total{namespace=<span class="st">"production"</span>}[<span class="num">5m</span>])
+)
+
+<span class="cm"># Memory usage MB</span>
+container_memory_working_set_bytes{namespace=<span class="st">"production"</span>} / <span class="num">1024</span> / <span class="num">1024</span></div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">yaml — prometheus-alert.yml</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body">groups:
+  - name: application-alerts
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~<span class="st">"5.."</span>}[<span class="num">5m</span>]))
+          / sum(rate(http_requests_total[<span class="num">5m</span>])) > <span class="num">0.05</span>
+        for: <span class="num">2m</span>
+        labels:
+          severity: critical
+        annotations:
+          summary: <span class="st">"High error rate on {{ $labels.service }}"</span>
+          description: <span class="st">"Error rate is {{ $value | humanizePercentage }}"</span>
+
+      - alert: PodNotReady
+        expr: kube_pod_status_ready{condition=<span class="st">"true"</span>} == <span class="num">0</span>
+        for: <span class="num">5m</span>
+        labels:
+          severity: warning</div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-outline" onclick="goPage('p11')">← Kubernetes</button>
+    <button class="btn btn-primary" onclick="goPage('p13')">Next: SRE →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PAGE 13 ══════════════════════════════════════════════ -->
+<div id="page-p13" class="page">
+  <div class="hero" style="padding:40px 48px 36px">
+    <div class="hero-eyebrow">Module 13 · Reliability</div>
+    <h1>Site Reliability <span>Engineering (SRE)</span></h1>
+    <p class="hero-sub">Applying software engineering principles to operations — SLOs, error budgets, eliminating toil, and building systems that scale reliably.</p>
+  </div>
+  <div class="content-area">
+    <div class="prose">
+      <h3>The SRE Reliability Stack</h3>
+      <p>SRE is Google's approach to running large-scale production systems. The core insight: operations is a software engineering problem.</p>
+    </div>
+
+    <div class="framework">
+      <div class="framework-title">SLI → SLO → SLA → Error Budget</div>
+      <div class="framework-pills">
+        <div class="framework-pill">
+          <div class="letter" style="font-size:18px">SLI</div>
+          <div class="word">Indicator</div>
+          <div class="desc">A quantitative measure of a specific aspect of service: availability, latency, throughput, error rate</div>
+        </div>
+        <div class="framework-pill">
+          <div class="letter" style="font-size:18px">SLO</div>
+          <div class="word">Objective</div>
+          <div class="desc">A target for an SLI. "99.9% of requests complete in &lt;200ms over 30 days"</div>
+        </div>
+        <div class="framework-pill">
+          <div class="letter" style="font-size:18px">SLA</div>
+          <div class="word">Agreement</div>
+          <div class="desc">Contractual commitment to customers, with financial consequences for breach. SLOs should be tighter than SLAs.</div>
+        </div>
+        <div class="framework-pill">
+          <div class="letter" style="font-size:18px">EB</div>
+          <div class="word">Error Budget</div>
+          <div class="desc">100% minus SLO. "The amount of unreliability you're allowed to have."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>Error Budget Example</strong>
+        SLO: 99.9% availability → Error budget: 0.1% = <strong>43.8 minutes downtime per month</strong>. When the budget is burned, all non-essential releases pause until it recovers. This creates a shared incentive between Dev (wants to ship) and Ops (wants stability).
+      </div>
+    </div>
+
+    <div class="prose"><h3>What is Toil?</h3>
+      <p>Toil is work that is <strong>manual, repetitive, automatable, tactical, and grows linearly with service size</strong>. SRE teams aim to keep toil below 50% of their time. The rest goes to engineering work that reduces future toil.</p>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">🔁</div>
+        <div class="card-title">Toil Examples</div>
+        <div class="card-body">Manually restarting services when they crash · Manually updating configs on each server · Responding to alerts that resolve themselves · Manual capacity planning spreadsheets</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🚀</div>
+        <div class="card-title">Eliminate Toil With</div>
+        <div class="card-body">Kubernetes self-healing (auto-restarts) · Ansible/Terraform for config · Runbook automation · Smarter alerting that only fires when action is required</div>
+      </div>
+    </div>
+
+    <div class="prose"><h3>Blameless Postmortems</h3>
+      <p>When incidents occur, the focus is on <em>systemic</em> causes, not individual blame. A blameless postmortem includes: incident timeline, root cause analysis, impact assessment, what went well, what went wrong, action items with owners and deadlines.</p>
+    </div>
+
+    <div class="callout success">
+      <div class="callout-icon">🎉</div>
+      <div class="callout-body">
+        <strong>Course Complete!</strong>
+        You've covered 13 modules spanning DevOps culture, Git, GitOps, Shell Scripting, Docker, CI/CD, Terraform, Ansible, Kubernetes, Prometheus, Grafana, and SRE. This course is based on a 1,287-page curriculum — revisit any module for deeper reading.
+      </div>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="btn btn-outline" onclick="goPage('p12')">← Monitoring</button>
+    <button class="btn btn-secondary" onclick="goPage('home')">↩ Back to Overview</button>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+const pages = ['home','p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12','p13'];
+const completed = new Set();
+
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+
+  const el = document.getElementById('page-' + id);
+  if (el) {
+    el.classList.add('active');
+    el.scrollIntoView ? el.closest('.main').scrollTo(0,0) : window.scrollTo(0,0);
+  }
+
+  const si = document.querySelector(`[data-page="${id}"]`);
+  if (si) si.classList.add('active');
+
+  if (id !== 'home') {
+    completed.add(id);
+    if (si) {
+      if (!si.querySelector('.check')) {
+        const chk = document.createElement('span');
+        chk.className = 'check'; chk.textContent = '✓';
+        si.appendChild(chk);
+      }
+    }
+  }
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = pages.length - 1; // exclude home
+  const done = completed.size;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${done} / ${total} modules`;
+}
+
+function toggleAcc(toggle) {
+  const body = toggle.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  // Close all in same parent
+  toggle.closest('.accordion').querySelectorAll('.accordion-toggle').forEach(t => {
+    t.classList.remove('open');
+    t.nextElementSibling.classList.remove('open');
+  });
+  if (!isOpen) {
+    toggle.classList.add('open');
+    body.classList.add('open');
+  }
+}
+
+function checkQuiz(option, correct) {
+  const card = option.closest('.quiz-card');
+  if (card.dataset.answered) return;
+  card.dataset.answered = '1';
+
+  card.querySelectorAll('.quiz-option').forEach(o => {
+    o.style.pointerEvents = 'none';
+    if (o === option) o.classList.add(correct ? 'correct' : 'wrong');
+    if (!correct && o.textContent.includes('C)')) o.classList.add('correct');
+  });
+
+  const feedbacks = card.querySelectorAll('.quiz-feedback');
+  feedbacks[0].classList.toggle('show', correct);
+  feedbacks[1].classList.toggle('show', !correct);
+}
+
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('.code-body').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+// Init
+goPage('home');
+</script>
+</body>
+</html>
